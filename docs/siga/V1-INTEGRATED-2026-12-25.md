@@ -91,3 +91,14 @@ Para verificação CI: workflow Marica V1 integrated candidate roda no head
 exato e produz manifesto com hashes, logs de regressão e mutação. Não usar
 manifestações emulados como aprovação humana. Vercel --playable apenas na
 branch candidata com proteção existente; produção master não foi alterada.
+
+## First published evidence and correction
+
+PR #144 at `ebb5c32525a3d4593ddb8dc0a9cda56ef27ed7f9`: exact checkout
+local full regressions PASS and Web smoke PASS (2 real engine browser profiles
+with plant/adopt/reload, touch emulated in portrait). Vercel READY and export
+marker at that exact SHA; protected endpoint not independently boot-tested.
+Godot CI first run 51854791493 failed G415 because three new files used tabs
+instead of game/.gdformatrc's 4 spaces. Corrected by formatting from game;
+all 73 scripts pass formatter/lint locally; no gate relaxed and no runtime
+semantic change. The corrected candidate requires its own exact-head CI.
