@@ -1,0 +1,63 @@
+name: Marica V1 integrated candidate
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Reproducible engine and Web export
+        run: |
+          set -Eeuo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          bash tools/qa/build_vercel_godot.sh --playable
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $RUNNER_TEMP/godot.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Full runtime regressions and persistence
+        run: |
+          set -Eeuo pipefail
+          "$GODOT" --headless --editor --path game --import --quit
+          tools/qa/run_v1_regressions.sh | tee "$RUNNER_TEMP/v1-regressions.log"
+      - name: Harvest inventory mutation GOOD-BAD-RESTORE
+        run: |
+          set -Eeuo pipefail
+          file=game/src/application/farm_game.gd
+          cp "$file" "$RUNNER_TEMP/farm-game-good.gd"
+          trap 'cp "$RUNNER_TEMP/farm-game-good.gd" "$file"' EXIT
+          sed -i 's/farm\["inventory"\]\[kind\] += CATALOG.CROPS\[kind\]\["yield"\]/farm["inventory"][kind] += 0/' "$file"
+          if timeout 90 "$GODOT" --headless --path game --script res://tests/v1_farm_e2e_runner.gd > "$RUNNER_TEMP/v1-mutant.log" 2>&1; then
+            echo "Mutation escaped test"
+            exit 1
+          fi
+          grep -F 'MARICA_V1_E2E_FAIL harvest inventory' "$RUNNER_TEMP/v1-mutant.log"
+          cp "$RUNNER_TEMP/farm-game-good.gd" "$file"
+          "$GODOT" --headless --path game --script res://tests/v1_farm_e2e_runner.gd
+          git diff --exit-code -- "$file"
+      - name: Browser input and reload (desktop and mobile emulation)
+        run: |
+          set -Eeuo pipefail
+          python3 -m pip install 'playwright==1.55.0' 'Pillow==11.3.0'
+          python3 tools/qa/v1_web_smoke.py --web-dir build/qa-preview --output "$RUNNER_TEMP/v1-web-proof" --head-sha "$(git rev-parse HEAD)"
+      - name: Upload text evidence only (no public asset copies)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v1-evidence-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            ${{ runner.temp }}/v1-regressions.log
+            ${{ runner.temp }}/v1-mutant.log
+            ${{ runner.temp }}/v1-web-proof/manifest.json
+            build/qa-preview/qa-build.json
+          if-no-files-found: warn

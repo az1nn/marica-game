@@ -5,3 +5,11 @@ build/
 *.rbxlx
 sourcemap.json
 .DS_Store
+
+# Godot editor-generated local cache/import sidecars are rebuilt on import.
+game/.godot/
+game/**/*.gd.uid
+game/**/*.import
+
+__pycache__/
+*.pyc

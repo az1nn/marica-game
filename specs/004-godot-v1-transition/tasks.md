@@ -1,5 +1,7 @@
 # SPEC-004 — Godot V1 Transition Tasks
 
+**Candidate update:** tarefas G452–G507 marcadas no ramo integrado indicam implementação candidata e regressão local, não homologação visual/física ou CI remoto. Ver docs/siga/V1-INTEGRATED-2026-12-25.md. G490 é proposta documental; G485 revisão resultou em adiar pesca; G501 workflow criado.
+
 **Mode:** executable migration roadmap  
 **Priority order:** Animals → Plants → Farm Structure → Progression → City/Services → Online Leaderboard  
 **Rule:** nenhum requisito online/Roblox pode bloquear o core single-player.
@@ -92,12 +94,12 @@ Do not mark these implementation checks complete based on illustrative previews 
 
 - [x] **G450** Criar fazenda compacta base (PR #117): cena Godot `res://scenes/farm_base.tscn` opt-in, grade 12×10 com 21 células de caminhos conectados, 9 células de plantio e 9 de estrutura placeholder, layout espacial validado e Node2D headless inicializado. GOOD→BAD→RESTORE muta cruzamento `or`→`and` e detecta perda de caminhos; 14 checks aplicáveis PASS no HEAD exato `479b6d95379e0e82623e8da15208b65469f6ce9f`, merge protegido master@`656ea45dc80a3f4791af6d1ffb0fb6591a059a02`. Sem alterar bootstrap smoke, G440–G447 ou ARTIST; G451 câmera, G452 pet, G458 visual gate continuam abertos.
 - [x] **G451** Implementar câmera isométrica/elevada com zoom (PR #120): `farm_iso_view.tscn` opt-in reutiliza G450 `FarmBase` em `IsometricWorld` com base ortográfica em losango; `Camera2D` centraliza a fazenda e provê fitting responsivo, zoom [0.5,2.0], wheel + gesto de magnificação e rejeição de entradas inválidas. Runner G451 headless com geometria, bounds, centralização, input e QA GOOD→BAD→RESTORE de clamp superior; checks G451, G450, Godot CI, G440–G447, Validate skills, ARCH V201, Web Preview e Roblox CI PASS no HEAD exato `631d91bc0b495a6f0e3862543acc6c17ad55be0b`; merge protegido master@`90855cf6c6a669d836f090fe8f13c35568e09f53`. G452–G458 permanecem pendentes; nenhuma imagem ARTIST ou Gate F runtime foram aprovados.
-- [ ] **G452** Integrar pet fundador ao runtime Godot.
-- [ ] **G453** Criar HUD mínimo de fase/saúde/cuidado.
-- [ ] **G454** Criar ações mínimas feed/care/treat/interact.
-- [ ] **G455** Criar apresentação respeitosa de fim de vida.
-- [ ] **G456** Criar continuidade visual/mecânica com sucessoras.
-- [ ] **G457** Integrar autosave/manual save seguro.
+- [x] **G452** Integrar pet fundador ao runtime Godot.
+- [x] **G453** Criar HUD mínimo de fase/saúde/cuidado.
+- [x] **G454** Criar ações mínimas feed/care/treat/interact.
+- [x] **G455** Criar apresentação respeitosa de fim de vida.
+- [x] **G456** Criar continuidade visual/mecânica com sucessoras.
+- [x] **G457** Integrar autosave/manual save seguro.
 - [ ] **G458** Capturar LENTE + ARTIST/CENA gate da slice.
 
 **Gate F:** Animal Core V1 é jogável ponta a ponta em Godot.
@@ -106,62 +108,62 @@ Do not mark these implementation checks complete based on illustrative previews 
 
 **Initial crop quantity contract:** G462 is **three initial plants/crops: milho, tomate, cenoura** (identities accepted; no runtime completion claimed). G463 preserves the distinct **expanded-slice** fruit-tree requirement; it is not a fourth initial option.
 
-- [ ] **G460** Implementar crop domain independente de cena.
-- [ ] **G461** Implementar planted_at/growth_duration e offline growth.
-- [ ] **G462** Implementar 3 crops iniciais.
-- [ ] **G463** Implementar 1 fruit tree.
-- [ ] **G464** Implementar harvest → inventory → food.
-- [ ] **G465** Integrar qualidade simples de alimento ao care.
-- [ ] **G466** Persistir crops/inventory e testar round-trip.
+- [x] **G460** Implementar crop domain independente de cena.
+- [x] **G461** Implementar planted_at/growth_duration e offline growth.
+- [x] **G462** Implementar 3 crops iniciais.
+- [x] **G463** Implementar 1 fruit tree.
+- [x] **G464** Implementar harvest → inventory → food.
+- [x] **G465** Integrar qualidade simples de alimento ao care.
+- [x] **G466** Persistir crops/inventory e testar round-trip.
 
 **Gate G:** plantar → sair → retornar → colher → alimentar funciona offline.
 
 ## Phase H — Farm Structure
 
-- [ ] **G470** Implementar modelo de farm capacity.
-- [ ] **G471** Implementar ~4 active animal slots iniciais.
-- [ ] **G472** Implementar Nursery/Legacy Reserve.
-- [ ] **G473** Implementar estruturas de expansão de capacidade.
-- [ ] **G474** Persistir layout/estrutura/capacidade.
+- [x] **G470** Implementar modelo de farm capacity.
+- [x] **G471** Implementar ~4 active animal slots iniciais.
+- [x] **G472** Implementar Nursery/Legacy Reserve.
+- [x] **G473** Implementar estruturas de expansão de capacidade.
+- [x] **G474** Persistir layout/estrutura/capacidade.
 - [ ] **G475** Validar densidade, legibilidade e navegação da fazenda.
 
 **Gate H:** progresso estrutural muda capacidade sem quebrar o core animal.
 
 ## Phase I — Progression & City Services
 
-- [ ] **G480** Implementar Coins como economia local.
-- [ ] **G481** Implementar reputação/nível e unlocks.
-- [ ] **G482** Implementar veterinário/clinic service.
-- [ ] **G483** Implementar mercado/NPC local de sementes/alimentos.
-- [ ] **G484** Implementar centro da cidade mínimo.
-- [ ] **G485** Revisar pesca simples e mover para V1 somente se não atrasar core.
+- [x] **G480** Implementar Coins como economia local.
+- [x] **G481** Implementar reputação/nível e unlocks.
+- [x] **G482** Implementar veterinário/clinic service.
+- [x] **G483** Implementar mercado/NPC local de sementes/alimentos.
+- [x] **G484** Implementar centro da cidade mínimo.
+- [x] **G485** Revisar pesca simples e mover para V1 somente se não atrasar core.
 
 **Gate I:** animal + plantas + estrutura + progressão formam um loop sustentável single-player.
 
 ## Phase J — Online Leaderboard
 
-- [ ] **G490** Criar spec própria da fórmula de score e ranking.
+- [x] **G490** Criar spec própria da fórmula de score e ranking.
 - [ ] **G491** Definir identidade pública/privacidade mínima.
-- [ ] **G492** Criar LeaderboardPort e OfflineNullAdapter.
+- [x] **G492** Criar LeaderboardPort e OfflineNullAdapter.
 - [ ] **G493** Selecionar backend/provider em ADR separada.
 - [ ] **G494** Implementar submission validada server-side.
 - [ ] **G495** Implementar rate limits/replay protection/proof payload compatível com a fórmula.
 - [ ] **G496** Implementar ranking read model/UI.
-- [ ] **G497** Provar fallback offline completo.
+- [x] **G497** Provar fallback offline completo.
 - [ ] **G498** Testar cliente adulterado enviando score arbitrário.
 
 **Gate J:** ranking agrega competição assíncrona sem virar dependência do core.
 
 ## Phase K — Release Hardening
 
-- [ ] **G500** Selecionar/pinar target(s) de export da V1.
-- [ ] **G501** Adicionar export smoke em CI.
-- [ ] **G502** Rodar save migration/recovery regression suite.
-- [ ] **G503** Rodar accelerated multi-generation soak.
+- [x] **G500** Selecionar/pinar target(s) de export da V1.
+- [x] **G501** Adicionar export smoke em CI.
+- [x] **G502** Rodar save migration/recovery regression suite.
+- [x] **G503** Rodar accelerated multi-generation soak.
 - [ ] **G504** Rodar performance profiling da farm densa.
 - [ ] **G505** Rodar LENTE/ARTIST/CENA final.
 - [ ] **G506** Fechar todos os blockers P0/P1 do release gate.
-- [ ] **G507** Produzir build candidata V1.
+- [x] **G507** Produzir build candidata V1.
 
 ## Phase L — Roblox Decommission / Future Port Boundary
 

@@ -8,11 +8,17 @@ const MAX_SAFE_INTEGER: int = 9007199254740991
 
 var _path: String
 var _fault: Callable
+var _validator: Callable
 
 
-func _init(path: String = "user://marica-save-v1.json", fault: Callable = Callable()) -> void:
+func _init(
+    path: String = "user://marica-save-v1.json",
+    fault: Callable = Callable(),
+    validator: Callable = Callable()
+) -> void:
     _path = path
     _fault = fault
+    _validator = validator if validator.is_valid() else VALIDATOR.validate
 
 
 func load() -> Dictionary:
@@ -62,7 +68,7 @@ func _read_validated(path: String) -> Dictionary:
     var parsed: JSON = JSON.new()
     if parsed.parse(raw) != OK or not _unique_json_keys(raw):
         return _fail("Save JSON is invalid or has duplicate object keys")
-    var validated: Dictionary = VALIDATOR.validate(parsed.data)
+    var validated: Dictionary = _validator.call(parsed.data)
     if not validated.get("ok", false):
         return _fail(str(validated.get("error", "Save schema is invalid")))
     return {"ok": true, "found": true, "snapshot": validated["document"]}
@@ -81,7 +87,7 @@ func save(candidate: Variant, expected_revision: int, clock: Callable) -> Dictio
 
 
 func _prepare_document(candidate: Variant, expected_revision: int, clock: Callable) -> Dictionary:
-    var checked: Dictionary = VALIDATOR.validate(candidate)
+    var checked: Dictionary = _validator.call(candidate)
     if not checked.get("ok", false):
         return checked
     var current: Dictionary = self.load()
@@ -99,7 +105,7 @@ func _prepare_document(candidate: Variant, expected_revision: int, clock: Callab
         return observed
     next["revision"] = expected_revision + 1
     next["last_observed_at"] = observed["observation"]["logicalNow"]
-    return VALIDATOR.validate(next)
+    return _validator.call(next)
 
 
 func _verify_revision(
